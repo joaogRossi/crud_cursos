@@ -1,0 +1,83 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Curso;
+use Illuminate\Http\Request;
+
+class CursoController extends Controller
+{
+    public function index()
+    {
+        $rows = Curso::all();
+        return view('admin.cursos.index', compact('rows'));
+    }
+
+    public function adicionar()
+    {
+        return view('admin.cursos.adicionar');
+    }
+
+    public function salvar(Request $req)
+    {
+        $dados = $req->all();
+
+        if (isset($dados['publicado'])) {
+            $dados['publicado'] = 'sim';
+        } else {
+            $dados['publicado'] = 'nao';
+        }
+
+        if ($req->hasFile('arquivo')) {
+            $imagem = $req->file('arquivo');
+            $num = rand(1111, 9999);
+            $dir = 'img/cursos';
+            $ex = $imagem->guessClientExtension();
+            $nomeImagem = 'imagem_' . $num . '.' . $ex;
+            $imagem->move(public_path($dir), $nomeImagem);
+            $dados['imagem'] = $dir . '/' . $nomeImagem;
+        } else {
+            $dados['imagem'] = '';
+        }
+
+        Curso::create($dados);
+        return redirect()->route('admin.cursos');
+    }
+
+    public function editar($id)
+    {
+        $linha = Curso::findOrFail($id);
+        return view('admin.cursos.editar', compact('linha'));
+    }
+
+    public function atualizar(Request $req, $id)
+    {
+        $dados = $req->all();
+
+        if (isset($dados['publicado'])) {
+            $dados['publicado'] = 'sim';
+        } else {
+            $dados['publicado'] = 'nao';
+        }
+
+        if ($req->hasFile('arquivo')) {
+            $imagem = $req->file('arquivo');
+            $num = rand(1111, 9999);
+            $dir = 'img/cursos';
+            $ex = $imagem->guessClientExtension();
+            $nomeImagem = 'imagem_' . $num . '.' . $ex;
+            $imagem->move(public_path($dir), $nomeImagem);
+            $dados['imagem'] = $dir . '/' . $nomeImagem;
+        }
+
+        Curso::findOrFail($id)->update($dados);
+        return redirect()->route('admin.cursos');
+    }
+
+    public function excluir($id)
+    {
+        Curso::findOrFail($id)->delete();
+        return redirect()->route('admin.cursos');
+    }
+}
